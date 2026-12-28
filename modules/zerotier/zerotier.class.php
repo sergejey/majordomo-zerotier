@@ -26,6 +26,17 @@ class zerotier extends module
     }
 
     /**
+     * Localized module text with English fallback
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        $name = 'LANG_' . $key;
+        return defined($name) ? constant($name) : $default;
+    }
+
+    /**
      * saveParams
      *
      * Saving module parameters
@@ -134,7 +145,7 @@ class zerotier extends module
 
         if ($this->mode == 'reset_identity') {
             $this->resetIdentity();
-            $this->redirect("?ok_msg=" . urlencode("Identity reseted"));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_IDENTITY_RESET', 'Identity reseted')));
         }
 
         if ($this->view_mode == 'update_settings') {
@@ -145,17 +156,17 @@ class zerotier extends module
 
         if ($this->mode == 'join') {
             safe_exec('sudo zerotier-cli join ' . $this->config['NETWORK_KEY']);
-            $this->redirect("?ok_msg=" . urlencode("Trying to join..."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_JOINING', 'Trying to join...')));
         }
 
         if ($this->mode == 'leave') {
             safe_exec('sudo zerotier-cli leave ' . $this->config['NETWORK_KEY']);
-            $this->redirect("?ok_msg=" . urlencode("Leaving..."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_LEAVING', 'Leaving...')));
         }
 
         if ($this->mode == 'install') {
             safe_exec('curl -s https://install.zerotier.com | sudo bash');
-            $this->redirect("?ok_msg=" . urlencode("Installing... Please wait it to be working in Zerotier status window."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_INSTALLING', 'Installing... Please wait it to be working in Zerotier status window.')));
         }
 
     }
@@ -223,7 +234,7 @@ class zerotier extends module
                 $data = implode("\n", $ret);
                 $data = preg_replace("/(\d+\.\d+\.\d+\.\d+)/uis", '<b>$1</b>', $data);
                 if ($data == '') {
-                    $data = 'Not installed yet :(';
+                    $data = $this->t('ZEROTIER_NOT_INSTALLED', 'Not installed yet :(');
                 }
                 echo "<pre>" . $data . "</pre>";
             }
@@ -231,7 +242,7 @@ class zerotier extends module
                 $res = exec('ifconfig', $ret);
                 $data = implode("\n", $ret);
                 $data = preg_replace("/(\d+\.\d+\.\d+\.\d+)/uis", '<b>$1</b>', $data);
-                echo "<pre>System time: " . date('Y-m-d H:i:s') . "\n\n" . $data . "</pre>";
+                echo "<pre>" . htmlspecialchars($this->t('ZEROTIER_SYSTEM_TIME', 'System time:'), ENT_QUOTES, 'UTF-8') . " " . date('Y-m-d H:i:s') . "\n\n" . $data . "</pre>";
             }
             exit;
         }
