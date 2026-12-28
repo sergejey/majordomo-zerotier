@@ -17,6 +17,7 @@ $dictionary = array(
 	'ZEROTIER_MSG_INSTALLING' => 'Installing... Please wait it to be working in Zerotier status window.',
 	'ZEROTIER_NOT_INSTALLED' => 'Not installed yet :(',
 	'ZEROTIER_SYSTEM_TIME' => 'System time:',
+	'ZEROTIER_LOG_RESET_IDENTITY' => 'Resetting identity',
 );
 
 foreach ($dictionary as $key => $value) {

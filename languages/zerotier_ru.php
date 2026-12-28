@@ -17,6 +17,7 @@ $dictionary = array(
 	'ZEROTIER_MSG_INSTALLING' => 'Установка… Дождитесь появления статуса Zerotier в окне справа.',
 	'ZEROTIER_NOT_INSTALLED' => 'Пока не установлен :(',
 	'ZEROTIER_SYSTEM_TIME' => 'Системное время:',
+	'ZEROTIER_LOG_RESET_IDENTITY' => 'Сброс идентификатора',
 );
 
 foreach ($dictionary as $key => $value) {
