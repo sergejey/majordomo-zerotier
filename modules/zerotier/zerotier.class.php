@@ -26,6 +26,48 @@ class zerotier extends module
     }
 
     /**
+     * Load the module dictionary on demand for API/cron contexts.
+     *
+     * @access private
+     */
+    private function loadLanguage()
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        if (!defined('ROOT')) {
+            return;
+        }
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang === 'ua') {
+            $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/' . $this->name . '_';
+        if ($lang !== '' && file_exists($prefix . $lang . '.php')) {
+            include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+            include_once($prefix . 'default.php');
+        }
+    }
+
+    /**
+     * Localized module text with English fallback.
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        $this->loadLanguage();
+        $name = 'LANG_' . $key;
+        $text = defined($name) ? constant($name) : $default;
+
+        return $text;
+    }
+
+    /**
      * saveParams
      *
      * Saving module parameters
@@ -134,7 +176,7 @@ class zerotier extends module
 
         if ($this->mode == 'reset_identity') {
             $this->resetIdentity();
-            $this->redirect("?ok_msg=" . urlencode("Identity reseted"));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_IDENTITY_RESET', 'Identity reseted')));
         }
 
         if ($this->view_mode == 'update_settings') {
@@ -145,17 +187,17 @@ class zerotier extends module
 
         if ($this->mode == 'join') {
             safe_exec('sudo zerotier-cli join ' . $this->config['NETWORK_KEY']);
-            $this->redirect("?ok_msg=" . urlencode("Trying to join..."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_JOINING', 'Trying to join...')));
         }
 
         if ($this->mode == 'leave') {
             safe_exec('sudo zerotier-cli leave ' . $this->config['NETWORK_KEY']);
-            $this->redirect("?ok_msg=" . urlencode("Leaving..."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_LEAVING', 'Leaving...')));
         }
 
         if ($this->mode == 'install') {
             safe_exec('curl -s https://install.zerotier.com | sudo bash');
-            $this->redirect("?ok_msg=" . urlencode("Installing... Please wait it to be working in Zerotier status window."));
+            $this->redirect("?ok_msg=" . urlencode($this->t('ZEROTIER_MSG_INSTALLING', 'Installing... Please wait it to be working in Zerotier status window.')));
         }
 
     }
@@ -189,7 +231,7 @@ class zerotier extends module
 
     function resetIdentity()
     {
-        DebMes("Resetting identity", 'zerotier');
+        DebMes($this->t('ZEROTIER_LOG_RESET_IDENTITY', 'Resetting identity'), 'zerotier');
         $serial = getSystemSerial();
         if (!is_dir(ROOT . 'cms/zerotier')) {
             mkdir(ROOT . 'cms/zerotier', 0777, true);
@@ -223,7 +265,7 @@ class zerotier extends module
                 $data = implode("\n", $ret);
                 $data = preg_replace("/(\d+\.\d+\.\d+\.\d+)/uis", '<b>$1</b>', $data);
                 if ($data == '') {
-                    $data = 'Not installed yet :(';
+                    $data = $this->t('ZEROTIER_NOT_INSTALLED', 'Not installed yet :(');
                 }
                 echo "<pre>" . $data . "</pre>";
             }
@@ -231,7 +273,7 @@ class zerotier extends module
                 $res = exec('ifconfig', $ret);
                 $data = implode("\n", $ret);
                 $data = preg_replace("/(\d+\.\d+\.\d+\.\d+)/uis", '<b>$1</b>', $data);
-                echo "<pre>System time: " . date('Y-m-d H:i:s') . "\n\n" . $data . "</pre>";
+                echo "<pre>" . htmlspecialchars($this->t('ZEROTIER_SYSTEM_TIME', 'System time:'), ENT_QUOTES, 'UTF-8') . " " . date('Y-m-d H:i:s') . "\n\n" . $data . "</pre>";
             }
             exit;
         }
